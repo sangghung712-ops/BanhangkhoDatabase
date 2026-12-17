@@ -14,7 +14,7 @@
                href="{{ url_for('customer.my_orders') }}">Đơn hàng của tôi</a>
         </div>
         <div class="nav-user">
-            <span>Xin chào, <strong>{{ session.get('username') }}</strong></span>
+            <span>Xin chào, <strong>{{ current_user.username }}</strong></span>
             <a class="btn btn-secondary btn-sm" href="{{ url_for('auth.logout') }}">Đăng xuất</a>
         </div>
     </div>

@@ -9,7 +9,7 @@ from ..labels import PAYMENT_METHOD_VI, PAYMENT_VI, STATUS_VI, dich_loi
 from ..models import OrderStatus, PaymentMethod, PaymentStatus
 from ..repositories import customer_repo, order_repo, product_repo
 from ..services import image_upload, vietqr
-from ..services.auth import yeu_cau_vai_tro
+from ..services.auth import yeu_cau_vai_tro, nguoi_dung_hien_tai
 
 customer_bp = Blueprint("customer", __name__)
 
@@ -18,7 +18,8 @@ customer_bp = Blueprint("customer", __name__)
 @customer_bp.app_context_processor
 def inject_cart_count():
     """Số lượng trong giỏ, dùng cho thanh điều hướng ở mọi trang khách."""
-    if session.get("role") == "Customer":
+    u = nguoi_dung_hien_tai()
+    if u and u["role"] == "Customer":
         return {"cart_count": sum(session.get("cart", {}).values())}
     return {}
 
@@ -45,7 +46,7 @@ def _cart_items():
 
 
 def _customer():
-    customer = customer_repo.get_by_user_id(session.get("user_id"))
+    customer = customer_repo.get_by_user_id((nguoi_dung_hien_tai() or {}).get("user_id"))
     if customer is None:
         abort(403)
     return customer

@@ -1,6 +1,6 @@
 from flask import (Blueprint, render_template, request, redirect,
                    session, url_for, flash)
-from ..services.auth import dang_nhap, yeu_cau_vai_tro, dang_ky
+from ..services.auth import dang_nhap, yeu_cau_vai_tro, dang_ky, luu_phien, xoa_phien
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -17,10 +17,7 @@ def login():
         mat_khau = request.form.get("password", "")
         user = dang_nhap(username, mat_khau)
         if user:
-            session.clear()
-            session["user_id"] = user["user_id"]
-            session["username"] = user["username"]
-            session["role"] = user["role"]
+            luu_phien(user)
             if user["role"] == "Admin":
                 return redirect(url_for("admin.dashboard"))
             return redirect(url_for("customer.shop"))
@@ -54,5 +51,10 @@ def register():
 
 @auth_bp.route("/logout")
 def logout():
-    session.clear()
+    khu = request.args.get("khu")
+    if khu not in ("admin", "customer"):
+        khu = "customer"
+    xoa_phien(khu)
+    if khu == "customer":
+        session.pop("cart", None)
     return redirect(url_for("auth.login"))

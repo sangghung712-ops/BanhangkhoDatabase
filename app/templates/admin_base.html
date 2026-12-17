@@ -16,8 +16,8 @@
                href="{{ url_for('admin.reports') }}">Báo cáo</a>
         </div>
         <div class="nav-user">
-            <span>{{ session.get('username') }}</span>
-            <a class="btn btn-secondary btn-sm" href="{{ url_for('auth.logout') }}">Đăng xuất</a>
+            <span>{{ current_user.username }}</span>
+            <a class="btn btn-secondary btn-sm" href="{{ url_for('auth.logout', khu ='admin')}}">Đăng xuất</a>
         </div>
     </div>
 </nav>

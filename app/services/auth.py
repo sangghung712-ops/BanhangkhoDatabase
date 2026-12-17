@@ -4,7 +4,7 @@ import hmac
 from functools import wraps
 
 from dotenv import load_dotenv
-from flask import session, redirect, url_for, abort
+from flask import session, redirect, url_for, abort, request
 
 from app.db import get_connection
 
@@ -52,15 +52,36 @@ def dang_nhap(username: str, mat_khau: str):
         return {"user_id": None, "username": username, "role": "Admin"}
     return kiem_tra_user_trong_db(username, mat_khau)
 
+def khu_vuc_hien_tai():
+    """URL bắt đầu bằng /admin thì dùng ngăn admin, còn lại dùng ngăn khách."""
+    return "admin" if request.path.startswith("/admin") else "customer"
+
+
+def luu_phien(nguoi_dung: dict):
+    """Gọi sau khi dang_nhap() thành công. Admin và khách ghi vào hai ngăn riêng."""
+    khu = "admin" if nguoi_dung["role"] == "Admin" else "customer"
+    session[khu] = nguoi_dung
+    return khu
+
+
+def nguoi_dung_hien_tai():
+    """Trả về dict {user_id, username, role} của khu vực hiện tại, hoặc None."""
+    return session.get(khu_vuc_hien_tai())
+
+
+def xoa_phien(khu=None):
+    """Chỉ đăng xuất một ngăn, ngăn còn lại vẫn giữ nguyên."""
+    session.pop(khu or khu_vuc_hien_tai(), None)
 
 def yeu_cau_vai_tro(role: str):
     """Decorator: chưa đăng nhập thì về /login, sai quyền thì báo 403."""
     def decorator(f):
         @wraps(f)
         def wrapper(*args, **kwargs):
-            if "role" not in session:
+            u = nguoi_dung_hien_tai()
+            if u is None:
                 return redirect(url_for("auth.login"))
-            if session["role"] != role:
+            if u["role"] != role:
                 abort(403)
             return f(*args, **kwargs)
         return wrapper

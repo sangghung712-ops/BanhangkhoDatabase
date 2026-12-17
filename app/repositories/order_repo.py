@@ -19,7 +19,7 @@ _SELECT = ("SELECT o.*, c.name AS customer_name, c.phone AS customer_phone, "
            "FROM orders o JOIN customers c ON c.customer_id = o.customer_id")
 
 
-def _wrap(r):
+def _wrap(r):                   #biến một dòng kết quả thành dict gồm Order (object) cùng thông tin khách hàng.
     return {
         "order": Order.from_row(r),
         "customer_name": r["customer_name"],
