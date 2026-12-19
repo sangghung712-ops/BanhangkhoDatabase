@@ -278,22 +278,3 @@ def _can_pay(order):
                                        OrderStatus.SHIPPING))
 
 
-@customer_bp.route("/orders/<int:order_id>/pay/result", methods=["POST"])
-@yeu_cau_vai_tro("Customer")
-def order_pay_result(order_id):
-    order = _don_cua_toi(order_id)
-    if order is None:
-        flash("Không tìm thấy đơn hàng")
-        return redirect(url_for("customer.my_orders"))
-
-    result = request.form.get("result")
-    if result == "success":
-        if order_repo.mark_paid(order_id):
-            flash(f"Thanh toán thành công đơn #{order_id}!")
-        else:
-            flash("Không thể thanh toán đơn này (đã thanh toán hoặc đã hủy)")
-    elif result == "fail":
-        flash("Thanh toán thất bại. Bạn có thể thử lại bất cứ lúc nào.")
-    else:
-        flash("Bạn đã hủy thanh toán. Đơn vẫn được giữ, bạn có thể thanh toán sau.")
-    return redirect(url_for("customer.order_detail", order_id=order_id))
