@@ -1,4 +1,7 @@
 # Cửa hàng bán lẻ (Retail) — ứng dụng web Flask + MySQL
+> **Đồ án môn Nhập môn Hệ cơ sở dữ liệu (CS311V)** — Học kỳ Thu 2026
+> Trường Đại học Tân Tạo, Khoa Công nghệ Thông tin
+> Giảng viên hướng dẫn: TS. Cao Tiến Dũng
 
 Ứng dụng web bán hàng gồm hai vai trò: **khách hàng** (xem sản phẩm, đặt hàng, thanh toán, theo dõi đơn) và **quản trị viên** (quản lý sản phẩm, đơn hàng, xác nhận thanh toán, xem báo cáo). Phần nghiệp vụ quan trọng (kiểm tra tồn kho, trừ kho, tính tổng tiền, chuyển trạng thái đơn) được đặt ở cơ sở dữ liệu bằng **trigger** và **stored procedure**.
 
@@ -35,7 +38,10 @@
 - Quản lý sản phẩm: thêm, sửa, tải ảnh, nhập thêm hoặc đặt lại tồn kho, ngừng bán hoặc bán lại.
 - Quản lý đơn hàng: xem mọi đơn, lọc theo trạng thái, chuyển trạng thái đúng luồng, xem chi tiết.
 - **Xác nhận đã nhận tiền** cho đơn chuyển khoản.
-- Báo cáo (xem `My_Retail_Report.sql`).
+- **Báo cáo** (trang `/admin/reports`, dùng các stored procedure trong `My_Retail_Report.sql`):
+- **Doanh thu** theo ngày, tháng hoặc năm, có lọc theo khoảng ngày (`bao_cao_doanh_thu`). Chỉ tính đơn đã `Completed` và `Paid`, gom theo ngày thanh toán.
+- **Sản phẩm bán chạy** theo tổng số lượng bán ra trong các đơn `Completed`, mặc định 10 sản phẩm (`san_pham_ban_chay`).
+- **Thống kê đơn hàng** theo từng trạng thái: số đơn và tổng giá trị (`thong_ke_don_hang`).
 
 ## Công nghệ
 
@@ -57,7 +63,7 @@ banhang_app/
 ├── main.py                   # điểm chạy ứng dụng
 ├── requirements.txt
 ├── .env                      # cấu hình riêng từng máy (KHÔNG đưa lên git)
-├── My_Retail_Table.sql       # tạo bảng
+├── My_Retail.Table.sql       # tạo bảng
 ├── My_Retail_Trigger.sql     # trigger kiểm tra và trừ tồn kho, cộng tổng tiền
 ├── My_Retail_Procedures.sql  # stored procedure
 ├── My_Retail_TestCase.sql    # test mẫu dữ liệu
@@ -124,7 +130,7 @@ Cài MySQL 8.0.16 trở lên và chạy các file SQL **theo đúng thứ tự**
 2. `My_Retail_Trigger.sql`
 3. `My_Retail_Procedures.sql`
 4. `My_Retail_Report.sql`
-5. `My_Retail_Insertdata.sql` (tùy chọn, dữ liệu mẫu)
+5. `My_Retail_Insertdata.sql` (phụ thuộc dữ liệu mẫu)
 6.  `My_Retail_TestCase.sql`
 
 ```bash
@@ -133,7 +139,7 @@ mysql -u root -p Retail < My_Retail_Trigger.sql
 # ... tiếp tục với các file còn lại
 ```
 
-> **Cẩn thận:** `My_Retail_Table.sql` có lệnh `DROP TABLE`, chạy lại sẽ **xóa sạch dữ liệu**. Khi cập nhật code về, chỉ chạy lại các file Trigger, Procedures, View, Report (đều dùng `DROP ... IF EXISTS` rồi tạo lại nên an toàn).
+> **Cẩn thận:** `My_Retail_Table.sql` có lệnh `DROP TABLE`, chạy lại sẽ **xóa sạch dữ liệu**. Khi cập nhật code về, chỉ chạy lại các file Trigger, Procedures, Report (đều dùng `DROP ... IF EXISTS` rồi tạo lại nên an toàn).
 
 ### 3. Tạo file `.env`
 
@@ -226,7 +232,7 @@ Pending ──▶ Confirmed ──▶ Shipping ──▶ Completed
 |---|---|---|
 | Pending → Confirmed | Admin | |
 | Confirmed → Shipping | Admin | ghi ngày giao |
-| Shipping → Completed | Khách (**Đã nhận hàng**) hoặc admin | đơn **tiền mặt** tự chuyển sang `Paid` và ghi ngày thanh toán; đơn **chuyển khoản** phải đã `Paid` mới hoàn thành được |
+| Shipping → Completed | Khách (**Đã nhận hàng**)  | đơn **tiền mặt** tự chuyển sang `Paid` và ghi ngày thanh toán; đơn **chuyển khoản** phải đã `Paid` mới hoàn thành được |
 | Pending / Confirmed → Cancelled | Khách (chỉ khi `Pending`) hoặc admin | hoàn lại tồn kho; đơn đã `Paid` chuyển sang `Refunded` |
 
 Quy tắc chuyển trạng thái nằm trong procedure `cap_nhat_trang_thai_don_hang` và được phản ánh trong `app/models/enums.py` để giao diện chỉ hiện các nút hợp lệ.
@@ -266,6 +272,10 @@ Dự án phục vụ học tập và trình diễn, chưa sẵn sàng triển kh
 - Ứng dụng chạy bằng máy chủ phát triển của Flask (`debug=True`).
 
 ## Tác giả
-- Lê Sang Hùng
-  
-- Nguyễn Hoài Nhân
+
+| Họ tên | MSSV |
+|---|---|
+| Lê Sang Hùng | 2402722 |
+| Nguyễn Hoài Nhân | 2402636 |
+
+Báo cáo đồ án: `https://docs.google.com/document/d/1KJNhFHA9YmA8vIXivzNIwt12TjsFUWf-/edit?usp=sharing&ouid=114776439835411973075&rtpof=true&sd=true`(Link report).
