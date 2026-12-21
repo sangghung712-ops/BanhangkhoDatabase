@@ -209,7 +209,7 @@ def orders():
 @admin_bp.route("/orders/<int:order_id>")
 @yeu_cau_vai_tro("Admin")
 def order_detail(order_id):
-    data = order_repo.get_by_id(order_id)
+    data = order_repo.get_detail(order_id)
     if data is None:
         flash("Đơn hàng không tồn tại")
         return redirect(url_for("admin.orders"))

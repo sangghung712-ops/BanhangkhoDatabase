@@ -203,7 +203,6 @@ def order_cancel(order_id):
     return redirect(url_for("customer.order_detail", order_id=order_id))
 
 @customer_bp.route("/orders/<int:order_id>/received", methods=["POST"])
-@customer_bp.route("/orders/<int:order_id>/received", methods=["POST"])
 @yeu_cau_vai_tro("Customer")
 def order_received(order_id):
     data = _order_cua_toi(order_id)

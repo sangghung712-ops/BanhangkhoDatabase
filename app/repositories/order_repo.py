@@ -138,6 +138,41 @@ def get_for_customer(order_id, customer_id):
     ]
     return order
 
+def get_detail(order_id, customer_id=None):
+    """Chi tiết đơn qua procedure xem_chi_tiet_don_hang.
+    customer_id=None: admin xem mọi đơn. Trả về dict như get_by_id, hoặc None."""
+    con = get_connection()
+    try:
+        cur = con.cursor(dictionary=True)
+        cur.callproc("xem_chi_tiet_don_hang", [order_id, customer_id])
+        sets = [r.fetchall() for r in cur.stored_results()]
+    except mysql.connector.Error:
+        return None
+    finally:
+        con.close()
+
+    if len(sets) < 2 or not sets[0]:
+        return None
+    head = sets[0][0]
+    order = Order.from_row(head)
+    order.items = [
+        OrderItem(order_id=order_id, product_id=r["product_id"],
+                  quantity=r["quantity"], unit_price=Decimal(r["gia_hien_tai"]),
+                  product_name=r["product_name"])
+        for r in sets[1]
+    ]
+
+    # Procedure không trả phone/email nên lấy thêm từ bảng customers
+    contact = _query("SELECT phone, email FROM customers WHERE customer_id = %s",
+                     (head["customer_id"],))
+    contact = contact[0] if contact else {}
+
+    return {
+        "order": order,
+        "customer_name": head["customer_name"],
+        "customer_phone": contact.get("phone", ""),
+        "customer_email": contact.get("email", ""),
+    }
 
 def create_from_cart(customer_id, address, payment_method, cart):
     """Tạo đơn từ giỏ hàng. cart: {product_id (int): số lượng}. Trả về mã đơn.
